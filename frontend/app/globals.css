@@ -5,7 +5,7 @@
 }
 
 @theme inline {
-  --color-accent: var(--accent);
+  --color-accent: #f59e0b;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

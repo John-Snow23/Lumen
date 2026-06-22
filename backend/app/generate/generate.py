@@ -41,9 +41,11 @@ def generate_answer(
     """Run the full RAG pipeline: retrieve, filter, generate.
 
     Returns a dict with keys:
-        answer  – generated text or fallback message
-        sources – sorted list of page numbers used
-        chunks  – the retrieved chunks (always present)
+        answer        – generated text or fallback message
+        sources       – sorted list of page numbers used
+        chunks        – the retrieved chunks (always present)
+        system_prompt – system prompt sent to Claude, or None when no LLM call was made
+        user_prompt   – assembled context + question sent to Claude, or None when no LLM call was made
     """
     chunks = search(query, top_k=top_k)
 
@@ -52,14 +54,16 @@ def generate_answer(
             "answer": "Dazu finde ich nichts in den Dokumenten.",
             "sources": [],
             "chunks": chunks,
+            "system_prompt": None,
+            "user_prompt": None,
         }
 
-    prompt = build_prompt(query, chunks)
+    user_prompt = build_prompt(query, chunks)
     response = _client.messages.create(
         model=_GENERATION_MODEL,
         max_tokens=1024,
         system=_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": user_prompt}],
     )
 
     answer = next(
@@ -72,6 +76,8 @@ def generate_answer(
         "answer": answer,
         "sources": sources,
         "chunks": chunks,
+        "system_prompt": _SYSTEM_PROMPT,
+        "user_prompt": user_prompt,
     }
 
 

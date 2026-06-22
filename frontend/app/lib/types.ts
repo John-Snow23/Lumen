@@ -9,6 +9,8 @@ export interface AskResponse {
   answer: string;
   sources: number[];
   chunks: Chunk[];
+  system_prompt: string | null;
+  user_prompt: string | null;
 }
 
 export interface UploadResult {

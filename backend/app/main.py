@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.embed.store import delete_by_source, init_db, store_chunks
+from app.embed.store import delete_by_source, get_connection, init_db, store_chunks
 from app.generate.generate import generate_answer
 from app.ingest.chunk import chunk_pages
 from app.ingest.parse import parse_pdf
@@ -29,6 +29,12 @@ class AskRequest(BaseModel):
     query: str
     top_k: int = 5
     threshold: float = 0.5
+
+
+class DeleteDocumentRequest(BaseModel):
+    """Request body for DELETE /documents."""
+
+    source: str
 
 
 @app.get("/health")
@@ -86,3 +92,36 @@ async def upload(file: UploadFile) -> dict:
     finally:
         if tmp_path and os.path.exists(tmp_path):
             os.remove(tmp_path)
+
+
+@app.get("/documents")
+def list_documents() -> list[dict]:
+    """Return all distinct documents currently stored in the chunks table.
+
+    Each entry contains the source filename, total chunk count, and the
+    number of distinct pages referenced by those chunks.
+    """
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT source, COUNT(*), COUNT(DISTINCT page) "
+                "FROM chunks GROUP BY source ORDER BY source"
+            )
+            rows = cur.fetchall()
+    return [{"source": row[0], "chunks": row[1], "pages": row[2]} for row in rows]
+
+
+@app.delete("/documents")
+def delete_document(request: DeleteDocumentRequest) -> dict:
+    """Delete all chunks for the given source document.
+
+    Returns the source name and the number of rows deleted.
+    Raises HTTP 404 if no chunks exist for that source.
+    """
+    deleted = delete_by_source(request.source)
+    if deleted == 0:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Source '{request.source}' not found.",
+        )
+    return {"source": request.source, "deleted": deleted}

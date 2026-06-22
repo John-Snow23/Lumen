@@ -1,8 +1,17 @@
-from fastapi import FastAPI, HTTPException
+import logging
+import os
+import tempfile
+
+from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from app.embed.store import delete_by_source, init_db, store_chunks
 from app.generate.generate import generate_answer
+from app.ingest.chunk import chunk_pages
+from app.ingest.parse import parse_pdf
+
+logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 app = FastAPI(title="Lumen")
 
@@ -38,3 +47,42 @@ def ask(request: AskRequest) -> dict:
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/upload")
+async def upload(file: UploadFile) -> dict:
+    """Ingest a PDF: parse → chunk → embed → store.
+
+    Re-uploading the same filename replaces existing chunks.
+    Returns filename, chunks_stored, and page count.
+    """
+    filename = file.filename or ""
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are accepted.")
+
+    tmp_path: str | None = None
+    try:
+        suffix = os.path.splitext(filename)[1]
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp_path = tmp.name
+            tmp.write(await file.read())
+
+        pages = parse_pdf(tmp_path)
+        chunks = chunk_pages(pages, source=filename)
+
+        init_db()
+        delete_by_source(filename)
+        stored = store_chunks(chunks)
+
+        return {
+            "filename": filename,
+            "chunks_stored": stored,
+            "pages": len(pages),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            os.remove(tmp_path)

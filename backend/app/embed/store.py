@@ -66,6 +66,19 @@ def store_chunks(chunks: list[Chunk]) -> int:
     return len(rows)
 
 
+def delete_by_source(source: str) -> int:
+    """Delete all chunks for a given source document.
+
+    Returns the number of rows deleted.
+    """
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("DELETE FROM chunks WHERE source = %s", (source,))
+            deleted = cur.rowcount
+        conn.commit()
+    return deleted
+
+
 if __name__ == "__main__":
     import argparse
     import logging

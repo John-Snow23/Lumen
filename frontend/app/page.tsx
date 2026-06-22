@@ -1,9 +1,18 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 
 const API = "http://localhost:8000";
+
+const DEFAULT_TOP_K = 5;
+const DEFAULT_THRESHOLD = 0.5;
+
+const TOOLTIP_TOP_K =
+  "Anzahl der Textstellen, die als Kontext an die KI gehen. Niedrig (1–3): präzise, fokussierte Antworten, aber Risiko, relevante Stellen zu verpassen. Hoch (8+): mehr Kontext, aber mehr Rauschen und höhere Kosten pro Frage.";
+
+const TOOLTIP_THRESHOLD =
+  "Maximale Distanz, ab der eine Textstelle noch als relevant gilt (kleiner = ähnlicher). Liegt die beste Stelle darüber, antwortet Lumen 'nichts gefunden', statt zu raten. Niedrig (~0.4): streng, nur sehr passende Treffer — verhindert Halluzination, kann aber gute Antworten abwürgen. Hoch (~0.7): nachsichtig, lässt mehr durch, riskiert aber irrelevante Antworten. Erfahrungswerte: echte Treffer ~0.30–0.45, Rauschen ab ~0.65.";
 
 interface Chunk {
   score: number;
@@ -29,11 +38,57 @@ function scoreClass(score: number): string {
   return "text-red-500";
 }
 
+function InfoTooltip({ ariaLabel, text }: { ariaLabel: string; text: string }) {
+  const [clicked, setClicked] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const isOpen = hovered || clicked;
+
+  useEffect(() => {
+    if (!clicked) return;
+    function handleDown(e: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setClicked(false);
+      }
+    }
+    document.addEventListener("mousedown", handleDown);
+    return () => document.removeEventListener("mousedown", handleDown);
+  }, [clicked]);
+
+  return (
+    <div ref={wrapperRef} className="relative inline-flex items-center">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onClick={() => setClicked((c) => !c)}
+        className="flex h-4 w-4 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-600"
+      >
+        <span className="select-none text-xs leading-none" aria-hidden>
+          ⓘ
+        </span>
+      </button>
+      {isOpen && (
+        <div
+          role="tooltip"
+          className="absolute left-5 top-0 z-20 w-72 max-w-[min(18rem,calc(100vw-2rem))] rounded-lg border border-zinc-200 bg-white p-3 text-xs leading-relaxed text-zinc-600 shadow-lg"
+        >
+          {text}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const [uploadStatus, setUploadStatus] = useState<"idle" | "uploading" | "success" | "error">("idle");
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
   const [uploadError, setUploadError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+
+  const [topK, setTopK] = useState(DEFAULT_TOP_K);
+  const [threshold, setThreshold] = useState(DEFAULT_THRESHOLD);
 
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -80,7 +135,7 @@ export default function Home() {
       const res = await fetch(`${API}/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q, top_k: 5, threshold: 0.5 }),
+        body: JSON.stringify({ query: q, top_k: topK, threshold }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail ?? `HTTP ${res.status}`);
@@ -91,6 +146,8 @@ export default function Home() {
       setLoading(false);
     }
   }
+
+  const isDefault = topK === DEFAULT_TOP_K && threshold === DEFAULT_THRESHOLD;
 
   return (
     <div className="min-h-screen bg-zinc-50">
@@ -158,6 +215,59 @@ export default function Home() {
           {uploadStatus === "error" && (
             <p className="mt-2 text-sm text-red-600">{uploadError}</p>
           )}
+        </section>
+
+        {/* Parameter controls */}
+        <section className="rounded-xl border border-zinc-200 bg-white px-5 py-4">
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-4">
+            {/* top_k */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-medium text-zinc-700">top_k</span>
+              <InfoTooltip ariaLabel="Erklärung top_k" text={TOOLTIP_TOP_K} />
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={15}
+              step={1}
+              value={topK}
+              onChange={(e) => setTopK(Number(e.target.value))}
+              className="w-full cursor-pointer accent-zinc-900"
+            />
+            <span className="w-6 text-right font-mono text-sm text-zinc-700">{topK}</span>
+
+            {/* threshold */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-sm font-medium text-zinc-700">threshold</span>
+              <InfoTooltip ariaLabel="Erklärung threshold" text={TOOLTIP_THRESHOLD} />
+            </div>
+            <input
+              type="range"
+              min={0.1}
+              max={1.0}
+              step={0.05}
+              value={threshold}
+              onChange={(e) => setThreshold(Number(e.target.value))}
+              className="w-full cursor-pointer accent-zinc-900"
+            />
+            <span className="w-10 text-right font-mono text-sm text-zinc-700">
+              {threshold.toFixed(2)}
+            </span>
+          </div>
+
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setTopK(DEFAULT_TOP_K);
+                setThreshold(DEFAULT_THRESHOLD);
+              }}
+              disabled={isDefault}
+              className="text-xs text-zinc-400 transition-colors hover:text-zinc-600 disabled:cursor-default disabled:opacity-40"
+            >
+              Auf Standard zurücksetzen
+            </button>
+          </div>
         </section>
 
         {/* Question input */}

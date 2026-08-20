@@ -150,28 +150,6 @@ All retrieval parameters are swappable without code changes (via config files / 
 | Top-k | 1–20 |
 | Reranking | off / cross-encoder |
 
-## Roadmap
-
-**Week 1 — end-to-end vertical slice**
-- [ ] Repo + Docker Compose with pgvector
-- [ ] PDF parsing + chunking
-- [ ] Embedding pipeline (API backend) → pgvector
-- [ ] Similarity search endpoint
-- [ ] LLM call with context assembly + citations
-- [ ] Minimal Next.js chat UI
-
-**Week 2 — the differentiators**
-- [ ] Retrieval Inspector (chunks + scores in UI)
-- [ ] Configurable chunking / top-k
-- [ ] Eval harness (Recall@k, MRR, nDCG)
-- [ ] Local embedding backend (BGE-M3)
-- [ ] Config comparison + dashboard
-- [ ] Deploy + polish + screenshots
-
-## License
-
-MIT
-
 ## Acknowledgements
 
 Built as a side project to explore retrieval-augmented generation and as a practical companion to research comparing RAG and fine-tuning approaches for LLMs.

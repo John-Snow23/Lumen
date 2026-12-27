@@ -8,8 +8,7 @@ from app.retrieve.search import search
 
 load_dotenv()
 
-_client = anthropic.Anthropic()
-_GENERATION_MODEL = os.getenv("GENERATION_MODEL", "claude-sonnet-4-6")
+_GENERATION_MODEL = os.getenv("GENERATION_MODEL") or "claude-sonnet-4-6"
 
 _SYSTEM_PROMPT = """\
 Du bist ein präziser Dokumenten-Assistent. Beantworte Fragen ausschließlich auf Basis \
@@ -17,6 +16,19 @@ des bereitgestellten Kontexts. Zitiere relevante Seiten als (S. X). Wenn der Kon
 die Frage nicht abdeckt, sage das klar — erfinde keine Informationen aus deinem \
 Allgemeinwissen. Antworte in der Sprache der Frage.\
 """
+
+
+class MissingAPIKeyError(RuntimeError):
+    """Raised when an answer is requested but no Anthropic key is configured."""
+
+
+def _get_client() -> anthropic.Anthropic:
+    """Create the client on use, so upload and search also work without a key."""
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        raise MissingAPIKeyError(
+            "ANTHROPIC_API_KEY fehlt. Trage den Schlüssel in .env ein und starte Lumen neu."
+        )
+    return anthropic.Anthropic()
 
 
 def build_prompt(query: str, chunks: list[dict]) -> str:
@@ -59,7 +71,7 @@ def generate_answer(
         }
 
     user_prompt = build_prompt(query, chunks)
-    response = _client.messages.create(
+    response = _get_client().messages.create(
         model=_GENERATION_MODEL,
         max_tokens=1024,
         system=_SYSTEM_PROMPT,

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-EMBEDDING_BACKEND = os.getenv("EMBEDDING_BACKEND", "openai")
+EMBEDDING_BACKEND = os.getenv("EMBEDDING_BACKEND") or "local"
 
 if EMBEDDING_BACKEND == "openai":
     import openai as _openai

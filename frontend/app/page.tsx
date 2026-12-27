@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { SourcesPanel } from "./components/SourcesPanel";
 import { ChatPanel } from "./components/ChatPanel";
 import { ControlsPanel } from "./components/ControlsPanel";
@@ -10,10 +10,30 @@ const API = "http://localhost:8000";
 const DEFAULT_TOP_K = 5;
 const DEFAULT_THRESHOLD = 0.5;
 
+async function loadDocuments(): Promise<DocumentItem[]> {
+  const res = await fetch(`${API}/documents`);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail ?? `HTTP ${res.status}`);
+  return data as DocumentItem[];
+}
+
+function subscribeToResize(callback: () => void) {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+}
+
 export default function Home() {
   // Panel visibility
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  // null = not toggled yet: open on wide screens, collapsed on narrow ones
+  const isWide = useSyncExternalStore(
+    subscribeToResize,
+    () => window.innerWidth >= 768,
+    () => true
+  );
+  const [leftToggled, setLeftToggled] = useState<boolean | null>(null);
+  const [rightToggled, setRightToggled] = useState<boolean | null>(null);
+  const leftOpen = leftToggled ?? isWide;
+  const rightOpen = rightToggled ?? isWide;
 
   // RAG parameters
   const [topK, setTopK] = useState(DEFAULT_TOP_K);
@@ -27,7 +47,7 @@ export default function Home() {
 
   // Documents
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
-  const [docsLoading, setDocsLoading] = useState(false);
+  const [docsLoading, setDocsLoading] = useState(true);
   const [docsError, setDocsError] = useState("");
 
   // Upload
@@ -37,28 +57,19 @@ export default function Home() {
   const [uploadResult, setUploadResult] = useState<UploadResult | null>(null);
   const [uploadError, setUploadError] = useState("");
 
-  // Start with side panels collapsed on narrow viewports
-  useEffect(() => {
-    if (window.innerWidth < 768) {
-      setLeftOpen(false);
-      setRightOpen(false);
-    }
-  }, []);
-
-  const fetchDocuments = useCallback(async () => {
-    setDocsLoading(true);
-    setDocsError("");
-    try {
-      const res = await fetch(`${API}/documents`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.detail ?? `HTTP ${res.status}`);
-      setDocuments(data as DocumentItem[]);
-    } catch (err) {
-      setDocsError(err instanceof Error ? err.message : "Fehler beim Laden der Dokumente.");
-    } finally {
-      setDocsLoading(false);
-    }
-  }, []);
+  const fetchDocuments = useCallback(
+    () =>
+      loadDocuments()
+        .then((docs) => {
+          setDocuments(docs);
+          setDocsError("");
+        })
+        .catch((err) =>
+          setDocsError(err instanceof Error ? err.message : "Fehler beim Laden der Dokumente.")
+        )
+        .finally(() => setDocsLoading(false)),
+    []
+  );
 
   useEffect(() => {
     fetchDocuments();
@@ -141,7 +152,7 @@ export default function Home() {
       <div className="flex flex-1 overflow-hidden">
         <SourcesPanel
           open={leftOpen}
-          onToggle={() => setLeftOpen((o) => !o)}
+          onToggle={() => setLeftToggled(!leftOpen)}
           documents={documents}
           docsLoading={docsLoading}
           docsError={docsError}
@@ -163,7 +174,7 @@ export default function Home() {
 
         <ControlsPanel
           open={rightOpen}
-          onToggle={() => setRightOpen((o) => !o)}
+          onToggle={() => setRightToggled(!rightOpen)}
           topK={topK}
           onTopKChange={setTopK}
           threshold={threshold}

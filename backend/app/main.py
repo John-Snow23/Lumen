@@ -1,19 +1,28 @@
 import logging
 import os
 import tempfile
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.embed.store import delete_by_source, get_connection, init_db, store_chunks
-from app.generate.generate import generate_answer
+from app.generate.generate import MissingAPIKeyError, generate_answer
 from app.ingest.chunk import chunk_pages
 from app.ingest.parse import parse_pdf
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
-app = FastAPI(title="Lumen")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Create the table on startup, so /documents works before the first upload."""
+    init_db()
+    yield
+
+
+app = FastAPI(title="Lumen", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -51,16 +60,21 @@ def ask(request: AskRequest) -> dict:
             top_k=request.top_k,
             threshold=request.threshold,
         )
+    except MissingAPIKeyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 @app.post("/upload")
-async def upload(file: UploadFile) -> dict:
+def upload(file: UploadFile) -> dict:
     """Ingest a PDF: parse → chunk → embed → store.
 
     Re-uploading the same filename replaces existing chunks.
     Returns filename, chunks_stored, and page count.
+
+    A plain `def` on purpose: embedding is CPU-bound, and FastAPI runs sync
+    endpoints in a worker thread, so other requests are not blocked meanwhile.
     """
     filename = file.filename or ""
     if not filename.lower().endswith(".pdf"):
@@ -71,12 +85,11 @@ async def upload(file: UploadFile) -> dict:
         suffix = os.path.splitext(filename)[1]
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
             tmp_path = tmp.name
-            tmp.write(await file.read())
+            tmp.write(file.file.read())
 
         pages = parse_pdf(tmp_path)
         chunks = chunk_pages(pages, source=filename)
 
-        init_db()
         delete_by_source(filename)
         stored = store_chunks(chunks)
 

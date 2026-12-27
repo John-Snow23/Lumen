@@ -1,0 +1,546 @@
+{
+  "config": {
+    "chunk_size": 100,
+    "overlap": 20,
+    "top_k": 5,
+    "threshold": 0.5
+  },
+  "chunks": 144,
+  "summary": {
+    "hit_at_1": 0.682,
+    "recall": 0.909,
+    "mrr": 0.777,
+    "ndcg": 0.81,
+    "wrongly_refused": 0,
+    "answerable": 22,
+    "correctly_refused": 5,
+    "unanswerable": 8,
+    "seconds_per_search": 0.31
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.3,
+      "wrongly_refused": 21,
+      "correctly_refused": 8
+    },
+    {
+      "threshold": 0.35,
+      "wrongly_refused": 15,
+      "correctly_refused": 8
+    },
+    {
+      "threshold": 0.4,
+      "wrongly_refused": 6,
+      "correctly_refused": 8
+    },
+    {
+      "threshold": 0.45,
+      "wrongly_refused": 1,
+      "correctly_refused": 6
+    },
+    {
+      "threshold": 0.5,
+      "wrongly_refused": 0,
+      "correctly_refused": 5
+    },
+    {
+      "threshold": 0.55,
+      "wrongly_refused": 0,
+      "correctly_refused": 3
+    },
+    {
+      "threshold": 0.6,
+      "wrongly_refused": 0,
+      "correctly_refused": 3
+    },
+    {
+      "threshold": 0.65,
+      "wrongly_refused": 0,
+      "correctly_refused": 3
+    },
+    {
+      "threshold": 0.7,
+      "wrongly_refused": 0,
+      "correctly_refused": 1
+    }
+  ],
+  "questions": [
+    {
+      "question": "Wie viele Urlaubstage stehen mir im Jahr mindestens zu?",
+      "relevant": [
+        "Bundesurlaubsgesetz.pdf#p1"
+      ],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p1",
+        "Bundesurlaubsgesetz.pdf#p2",
+        "Bundesurlaubsgesetz.pdf#p3"
+      ],
+      "best_distance": 0.3252,
+      "seconds": 0.274,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Ich habe gerade erst angefangen. Ab wann bekomme ich meinen vollen Urlaub?",
+      "relevant": [
+        "Bundesurlaubsgesetz.pdf#p1"
+      ],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p1",
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "best_distance": 0.3623,
+      "seconds": 0.363,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Ich bin im Urlaub krank geworden. Sind die freien Tage weg?",
+      "relevant": [
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p2",
+        "Bundesurlaubsgesetz.pdf#p3"
+      ],
+      "best_distance": 0.377,
+      "seconds": 0.375,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Kann ich Resturlaub ins nächste Jahr mitnehmen?",
+      "relevant": [
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p2",
+        "Bundesurlaubsgesetz.pdf#p3",
+        "Bundesurlaubsgesetz.pdf#p1"
+      ],
+      "best_distance": 0.3775,
+      "seconds": 0.169,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Darf ich während meiner Ferien woanders jobben?",
+      "relevant": [
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p7",
+        "Bundesurlaubsgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p5",
+        "Arbeitszeitgesetz.pdf#p6"
+      ],
+      "best_distance": 0.4174,
+      "seconds": 0.279,
+      "hit_at_1": 0.0,
+      "recall": 1.0,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Ich kündige und habe noch Urlaub übrig. Bekomme ich dafür Geld?",
+      "relevant": [
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p2",
+        "Bundesurlaubsgesetz.pdf#p3"
+      ],
+      "best_distance": 0.3813,
+      "seconds": 0.37,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Wie viele Stunden darf ich pro Tag höchstens arbeiten?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p7",
+        "Arbeitszeitgesetz.pdf#p8"
+      ],
+      "best_distance": 0.3286,
+      "seconds": 0.287,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Wie lange muss meine Pause sein, wenn ich sieben Stunden arbeite?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p10",
+        "Arbeitszeitgesetz.pdf#p5"
+      ],
+      "best_distance": 0.3365,
+      "seconds": 0.45,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Wie viel Zeit muss zwischen Feierabend und dem nächsten Arbeitsbeginn liegen?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p2"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p3",
+        "Arbeitszeitgesetz.pdf#p5",
+        "Arbeitszeitgesetz.pdf#p4"
+      ],
+      "best_distance": 0.3708,
+      "seconds": 0.383,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Von wann bis wann gilt Arbeit als Nachtzeit?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p1"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p1",
+        "Arbeitszeitgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p3",
+        "Arbeitszeitgesetz.pdf#p4"
+      ],
+      "best_distance": 0.3209,
+      "seconds": 0.251,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Wie viele Sonntage im Jahr muss ich frei haben?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p5"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p6",
+        "Arbeitszeitgesetz.pdf#p5",
+        "Arbeitszeitgesetz.pdf#p7"
+      ],
+      "best_distance": 0.3609,
+      "seconds": 0.271,
+      "hit_at_1": 0.0,
+      "recall": 1.0,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Welche Strafe droht dem Chef, wenn er Leute zu lange arbeiten lässt?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p11"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p7",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p11"
+      ],
+      "best_distance": 0.4145,
+      "seconds": 0.387,
+      "hit_at_1": 0.0,
+      "recall": 1.0,
+      "mrr": 0.3333333333333333,
+      "ndcg": 0.5
+    },
+    {
+      "question": "Wie lange muss die Firma Nachweise über Überstunden aufheben?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p8"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p8",
+        "Arbeitszeitgesetz.pdf#p7",
+        "Arbeitszeitgesetz.pdf#p10"
+      ],
+      "best_distance": 0.3805,
+      "seconds": 0.302,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Gelten die Arbeitszeitregeln auch für Chefärzte?",
+      "relevant": [
+        "Arbeitszeitgesetz.pdf#p9"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p9",
+        "Arbeitszeitgesetz.pdf#p10",
+        "Arbeitszeitgesetz.pdf#p3",
+        "Arbeitszeitgesetz.pdf#p7"
+      ],
+      "best_distance": 0.4786,
+      "seconds": 0.266,
+      "hit_at_1": 0.0,
+      "recall": 1.0,
+      "mrr": 0.5,
+      "ndcg": 0.6309297535714575
+    },
+    {
+      "question": "Wie lange darf mein Vertrag ohne besonderen Grund befristet sein?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p6"
+      ],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p6",
+        "Teilzeit-und-Befristungsgesetz.pdf#p7"
+      ],
+      "best_distance": 0.3074,
+      "seconds": 0.272,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Reicht eine mündliche Absprache für einen Zeitvertrag?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p6"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p3",
+        "Teilzeit-und-Befristungsgesetz.pdf#p2",
+        "Teilzeit-und-Befristungsgesetz.pdf#p3",
+        "Teilzeit-und-Befristungsgesetz.pdf#p5"
+      ],
+      "best_distance": 0.4436,
+      "seconds": 0.265,
+      "hit_at_1": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Bis wann muss ich klagen, wenn ich die Befristung für ungültig halte?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p7"
+      ],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p7",
+        "Teilzeit-und-Befristungsgesetz.pdf#p6"
+      ],
+      "best_distance": 0.3203,
+      "seconds": 0.413,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Wie früh muss ich ankündigen, dass ich weniger arbeiten möchte?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p3"
+      ],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p3",
+        "Teilzeit-und-Befristungsgesetz.pdf#p4"
+      ],
+      "best_distance": 0.4079,
+      "seconds": 0.386,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Für welchen Zeitraum kann ich befristet in Teilzeit gehen und danach zurück?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p4"
+      ],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p1",
+        "Teilzeit-und-Befristungsgesetz.pdf#p5",
+        "Teilzeit-und-Befristungsgesetz.pdf#p2"
+      ],
+      "best_distance": 0.3633,
+      "seconds": 0.39,
+      "hit_at_1": 0.0,
+      "recall": 0.0,
+      "mrr": 0.0,
+      "ndcg": 0.0
+    },
+    {
+      "question": "Ich arbeite auf Abruf und im Vertrag steht keine Stundenzahl. Was gilt?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p5"
+      ],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p5",
+        "Arbeitszeitgesetz.pdf#p10"
+      ],
+      "best_distance": 0.2991,
+      "seconds": 0.388,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "How far in advance must my employer tell me about an on-call shift?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p5"
+      ],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p8",
+        "Teilzeit-und-Befristungsgesetz.pdf#p2",
+        "Teilzeit-und-Befristungsgesetz.pdf#p7",
+        "Teilzeit-und-Befristungsgesetz.pdf#p5"
+      ],
+      "best_distance": 0.4337,
+      "seconds": 0.388,
+      "hit_at_1": 0.0,
+      "recall": 1.0,
+      "mrr": 0.25,
+      "ndcg": 0.43067655807339306
+    },
+    {
+      "question": "Can I be fired for refusing to switch from full-time to part-time?",
+      "relevant": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p5"
+      ],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p5",
+        "Teilzeit-und-Befristungsgesetz.pdf#p2",
+        "Teilzeit-und-Befristungsgesetz.pdf#p3",
+        "Teilzeit-und-Befristungsgesetz.pdf#p1"
+      ],
+      "best_distance": 0.3942,
+      "seconds": 0.411,
+      "hit_at_1": 1.0,
+      "recall": 1.0,
+      "mrr": 1.0,
+      "ndcg": 1.0
+    },
+    {
+      "question": "Wie hoch ist der gesetzliche Mindestlohn?",
+      "relevant": [],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p2",
+        "Bundesurlaubsgesetz.pdf#p3",
+        "Bundesurlaubsgesetz.pdf#p1"
+      ],
+      "best_distance": 0.5152,
+      "seconds": 0.273
+    },
+    {
+      "question": "Wie lange kann ich Elternzeit nehmen?",
+      "relevant": [],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p1",
+        "Arbeitszeitgesetz.pdf#p7",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Teilzeit-und-Befristungsgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p2"
+      ],
+      "best_distance": 0.4149,
+      "seconds": 0.257
+    },
+    {
+      "question": "Habe ich ein Recht auf Homeoffice?",
+      "relevant": [],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p3",
+        "Bundesurlaubsgesetz.pdf#p1",
+        "Arbeitszeitgesetz.pdf#p9"
+      ],
+      "best_distance": 0.4299,
+      "seconds": 0.241
+    },
+    {
+      "question": "Muss mein Arbeitgeber Weihnachtsgeld zahlen?",
+      "relevant": [],
+      "retrieved": [
+        "Bundesurlaubsgesetz.pdf#p3",
+        "Bundesurlaubsgesetz.pdf#p1",
+        "Arbeitszeitgesetz.pdf#p3",
+        "Arbeitszeitgesetz.pdf#p2",
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "best_distance": 0.4569,
+      "seconds": 0.253
+    },
+    {
+      "question": "Wie hoch ist die Abfindung nach zehn Jahren im Betrieb?",
+      "relevant": [],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p11",
+        "Arbeitszeitgesetz.pdf#p6",
+        "Arbeitszeitgesetz.pdf#p5",
+        "Teilzeit-und-Befristungsgesetz.pdf#p5"
+      ],
+      "best_distance": 0.5313,
+      "seconds": 0.361
+    },
+    {
+      "question": "Was kostet ein Tesla Model 3?",
+      "relevant": [],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p3",
+        "Arbeitszeitgesetz.pdf#p11",
+        "Arbeitszeitgesetz.pdf#p5",
+        "Teilzeit-und-Befristungsgesetz.pdf#p8"
+      ],
+      "best_distance": 0.6664,
+      "seconds": 0.168
+    },
+    {
+      "question": "Was ist die Hauptstadt von Australien?",
+      "relevant": [],
+      "retrieved": [
+        "Arbeitszeitgesetz.pdf#p5",
+        "Teilzeit-und-Befristungsgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p2"
+      ],
+      "best_distance": 0.737,
+      "seconds": 0.212
+    },
+    {
+      "question": "Wie koche ich Spaghetti Carbonara?",
+      "relevant": [],
+      "retrieved": [
+        "Teilzeit-und-Befristungsgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p2",
+        "Arbeitszeitgesetz.pdf#p4",
+        "Arbeitszeitgesetz.pdf#p11",
+        "Bundesurlaubsgesetz.pdf#p2"
+      ],
+      "best_distance": 0.6703,
+      "seconds": 0.262
+    }
+  ]
+}

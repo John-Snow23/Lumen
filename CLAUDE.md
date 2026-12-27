@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Lumen is a self-hosted RAG assistant focused on transparency (showing retrieved chunks + scores) and evaluation (benchmarking retrieval configurations with Recall@k, MRR, nDCG). The vertical slice (upload, chunk, embed, search, answer) works; the eval harness and reranking are not implemented yet.
+Lumen is a self-hosted RAG assistant focused on transparency (showing retrieved chunks + scores) and evaluation (benchmarking retrieval configurations with Recall@k, MRR, nDCG). The vertical slice (upload, chunk, embed, search, answer) works; the eval harness measures retrieval and refusals. Reranking is not implemented.
 
 ## Development commands
 
@@ -37,9 +37,10 @@ npm run lint
 ### Eval harness
 
 ```bash
-python -m app.eval.run --config configs/baseline.yaml
-python -m app.eval.run --config configs/bge-m3.yaml
-python -m app.eval.run --compare baseline bge-m3
+cd backend
+python -m app.eval.run                       # all configs in eval/configs, writes eval/results/*.json
+python -m app.eval.run baseline              # one config
+python -m app.eval.run baseline --answers    # also saves Claude's answers for review (costs money)
 ```
 
 ## Architecture
@@ -60,7 +61,7 @@ Query  → Embed → Vector search → [Rerank] → LLM → Answer + citations
 | `embed/` | Embedding backends: `openai` (`text-embedding-3-small`) and `local` (BGE-M3) |
 | `retrieve/` | pgvector similarity search + optional cross-encoder reranking |
 | `generate/` | Context assembly and LLM call (Claude Sonnet 4.6 default, Gemini Flash alt) |
-| `eval/` | Benchmark runner scoring Recall@k, MRR, nDCG, faithfulness, cost, latency |
+| `eval/` | Benchmark runner scoring Hit@1, Recall@k, MRR, nDCG and correct refusals |
 
 The RAG layer is hand-rolled — no LangChain or similar framework.
 
@@ -74,7 +75,8 @@ The RAG layer is hand-rolled — no LangChain or similar framework.
 ### Eval test set format (`eval/testset.jsonl`)
 
 ```jsonl
-{"question": "...", "gold_answer": "...", "relevant_chunks": ["doc1#p4", "doc1#p5"]}
+{"question": "...", "gold_answer": "...", "relevant_chunks": ["doc1.pdf#p4"]}
+{"question": "not covered by the documents", "gold_answer": null, "relevant_chunks": []}
 ```
 
 ## Environment variables (`.env`)

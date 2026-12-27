@@ -1,0 +1,5 @@
+# Roughly one or two paragraphs per chunk.
+chunk_size: 100
+overlap: 20
+top_k: 5
+threshold: 0.5

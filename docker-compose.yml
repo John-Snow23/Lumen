@@ -27,6 +27,8 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - models:/models          # BGE-M3 is downloaded once, then reused
+      - ./eval:/eval            # for `python -m app.eval.run`
+      - ./examples:/examples:ro
     depends_on:
       db:
         condition: service_healthy

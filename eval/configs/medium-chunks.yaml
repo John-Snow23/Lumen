@@ -1,0 +1,5 @@
+# About a third of a page per chunk.
+chunk_size: 200
+overlap: 40
+top_k: 5
+threshold: 0.5

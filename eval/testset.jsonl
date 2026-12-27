@@ -1,0 +1,30 @@
+{"question": "Wie viele Urlaubstage stehen mir im Jahr mindestens zu?", "gold_answer": "24 Werktage (§ 3 BUrlG)", "relevant_chunks": ["Bundesurlaubsgesetz.pdf#p1"]}
+{"question": "Ich habe gerade erst angefangen. Ab wann bekomme ich meinen vollen Urlaub?", "gold_answer": "Nach sechs Monaten im Arbeitsverhältnis (§ 4 BUrlG)", "relevant_chunks": ["Bundesurlaubsgesetz.pdf#p1"]}
+{"question": "Ich bin im Urlaub krank geworden. Sind die freien Tage weg?", "gold_answer": "Nein, mit ärztlichem Attest zählen Krankheitstage nicht als Urlaub (§ 9 BUrlG)", "relevant_chunks": ["Bundesurlaubsgesetz.pdf#p2"]}
+{"question": "Kann ich Resturlaub ins nächste Jahr mitnehmen?", "gold_answer": "Nur aus dringenden betrieblichen oder persönlichen Gründen, dann bis Ende März (§ 7 Abs. 3 BUrlG)", "relevant_chunks": ["Bundesurlaubsgesetz.pdf#p2"]}
+{"question": "Darf ich während meiner Ferien woanders jobben?", "gold_answer": "Nicht, wenn die Arbeit dem Urlaubszweck widerspricht (§ 8 BUrlG)", "relevant_chunks": ["Bundesurlaubsgesetz.pdf#p2"]}
+{"question": "Ich kündige und habe noch Urlaub übrig. Bekomme ich dafür Geld?", "gold_answer": "Ja, wenn er wegen des Endes nicht mehr genommen werden kann, wird er abgegolten (§ 7 Abs. 4 BUrlG)", "relevant_chunks": ["Bundesurlaubsgesetz.pdf#p2"]}
+{"question": "Wie viele Stunden darf ich pro Tag höchstens arbeiten?", "gold_answer": "Acht, bis zu zehn mit Ausgleich innerhalb von sechs Monaten oder 24 Wochen (§ 3 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p2"]}
+{"question": "Wie lange muss meine Pause sein, wenn ich sieben Stunden arbeite?", "gold_answer": "Mindestens 30 Minuten (§ 4 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p2"]}
+{"question": "Wie viel Zeit muss zwischen Feierabend und dem nächsten Arbeitsbeginn liegen?", "gold_answer": "Mindestens elf Stunden (§ 5 Abs. 1 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p2"]}
+{"question": "Von wann bis wann gilt Arbeit als Nachtzeit?", "gold_answer": "23 bis 6 Uhr, in Bäckereien und Konditoreien 22 bis 5 Uhr (§ 2 Abs. 3 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p1"]}
+{"question": "Wie viele Sonntage im Jahr muss ich frei haben?", "gold_answer": "Mindestens 15 (§ 11 Abs. 1 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p5"]}
+{"question": "Welche Strafe droht dem Chef, wenn er Leute zu lange arbeiten lässt?", "gold_answer": "Geldbuße bis 30.000 Euro, in schweren Fällen Geld- oder Freiheitsstrafe (§§ 22, 23 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p11"]}
+{"question": "Wie lange muss die Firma Nachweise über Überstunden aufheben?", "gold_answer": "Mindestens zwei Jahre (§ 16 Abs. 2 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p8"]}
+{"question": "Gelten die Arbeitszeitregeln auch für Chefärzte?", "gold_answer": "Nein, das Gesetz ist auf sie nicht anzuwenden (§ 18 Abs. 1 Nr. 1 ArbZG)", "relevant_chunks": ["Arbeitszeitgesetz.pdf#p9"]}
+{"question": "Wie lange darf mein Vertrag ohne besonderen Grund befristet sein?", "gold_answer": "Bis zu zwei Jahre, höchstens dreimal verlängert (§ 14 Abs. 2 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p6"]}
+{"question": "Reicht eine mündliche Absprache für einen Zeitvertrag?", "gold_answer": "Nein, die Befristung braucht die Schriftform (§ 14 Abs. 4 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p6"]}
+{"question": "Bis wann muss ich klagen, wenn ich die Befristung für ungültig halte?", "gold_answer": "Innerhalb von drei Wochen nach dem vereinbarten Ende (§ 17 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p7"]}
+{"question": "Wie früh muss ich ankündigen, dass ich weniger arbeiten möchte?", "gold_answer": "Spätestens drei Monate vorher in Textform (§ 8 Abs. 2 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p3"]}
+{"question": "Für welchen Zeitraum kann ich befristet in Teilzeit gehen und danach zurück?", "gold_answer": "Mindestens ein Jahr, höchstens fünf Jahre (§ 9a Abs. 1 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p4"]}
+{"question": "Ich arbeite auf Abruf und im Vertrag steht keine Stundenzahl. Was gilt?", "gold_answer": "20 Stunden pro Woche gelten als vereinbart (§ 12 Abs. 1 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p5"]}
+{"question": "How far in advance must my employer tell me about an on-call shift?", "gold_answer": "At least four days (§ 12 (3) TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p5"]}
+{"question": "Can I be fired for refusing to switch from full-time to part-time?", "gold_answer": "No, such a dismissal is invalid (§ 11 TzBfG)", "relevant_chunks": ["Teilzeit-und-Befristungsgesetz.pdf#p5"]}
+{"question": "Wie hoch ist der gesetzliche Mindestlohn?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Wie lange kann ich Elternzeit nehmen?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Habe ich ein Recht auf Homeoffice?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Muss mein Arbeitgeber Weihnachtsgeld zahlen?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Wie hoch ist die Abfindung nach zehn Jahren im Betrieb?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Was kostet ein Tesla Model 3?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Was ist die Hauptstadt von Australien?", "gold_answer": null, "relevant_chunks": []}
+{"question": "Wie koche ich Spaghetti Carbonara?", "gold_answer": null, "relevant_chunks": []}

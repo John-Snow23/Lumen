@@ -9,7 +9,7 @@ const TOOLTIP_TOP_K =
   "Anzahl der Textstellen, die als Kontext an die KI gehen. Niedrig (1–3): präzise, fokussierte Antworten, aber Risiko, relevante Stellen zu verpassen. Hoch (8+): mehr Kontext, aber mehr Rauschen und höhere Kosten pro Frage.";
 
 const TOOLTIP_THRESHOLD =
-  "Maximale Distanz, ab der eine Textstelle noch als relevant gilt (kleiner = ähnlicher). Liegt die beste Stelle darüber, antwortet Lumen 'nichts gefunden', statt zu raten. Niedrig (~0.4): streng, nur sehr passende Treffer — verhindert Halluzination, kann aber gute Antworten abwürgen. Hoch (~0.7): nachsichtig, lässt mehr durch, riskiert aber irrelevante Antworten. Erfahrungswerte: echte Treffer ~0.30–0.45, Rauschen ab ~0.65.";
+  "Maximale Distanz, ab der eine Textstelle noch als relevant gilt (kleiner = ähnlicher). Liegt die beste Stelle darüber, antwortet Lumen 'nichts gefunden', statt zu raten. Niedrig (~0.4): streng, nur sehr passende Treffer — verhindert Halluzination, kann aber gute Antworten abwürgen. Hoch (~0.7): nachsichtig, lässt mehr durch, riskiert aber irrelevante Antworten. In der Auswertung lagen beantwortbare Fragen bei 0.30–0.45 und themenfremde ab 0.67. Fragen zum gleichen Thema ohne Antwort überlappen (0.42–0.54).";
 
 interface Props {
   open: boolean;

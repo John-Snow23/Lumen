@@ -123,7 +123,7 @@ CLI: `--top-k`, `--threshold`.
 | --- | --- | --- |
 | Score echter Treffer | ~0.30–0.45 | passt thematisch |
 | Score Rauschen | ab ~0.65 | Frage passt nicht zum Dokument |
-| `threshold` | 0.5 | sitzt sauber dazwischen |
+| `threshold` | 0.5 | liegt dazwischen; bei den Beispielgesetzen überlappen die Bereiche, siehe README "Results" |
 | Embedding-Dim (local) | 1024 | BGE-M3 |
 | Kosten/Frage | < 1–2 Cent | Sonnet 4.6 |
 

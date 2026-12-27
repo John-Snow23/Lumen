@@ -1,7 +1,7 @@
 # Lumen
 
 Lumen answers questions about your own PDFs and shows how each answer came about: which passages it found, how similar they are, and the exact prompt sent to the model.
-When the documents don't fit the question, it says so instead of calling the model.
+When no passage is close enough to the question, it says so instead of calling the model.
 
 ![Lumen showing the four steps from search to answer, with the exact prompt below](docs/augment-view.png)
 *Interface in German. Taken without an API key: search and prompt still work, only the written answer is missing.*
@@ -90,6 +90,8 @@ docker compose exec backend python -m app.eval.run
 - Switching between local and OpenAI embeddings requires an empty database, because the vectors differ in length. The OpenAI option was not part of the measurements.
 
 ## Development
+
+Needs Python 3.12 or newer and Node.js 22.
 
 ```bash
 docker compose up -d db

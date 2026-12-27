@@ -70,7 +70,9 @@ Der Orchestrator:
 ### 1. Score-Schwelle gegen Halluzination
 Vor dem LLM-Aufruf wird geprüft, ob überhaupt ein relevanter Treffer da ist. Grundlage sind
 die empirisch gemessenen Scores: echte Treffer ~0.30–0.45, Rauschen ab ~0.65. Die Schwelle
-`0.5` sitzt dazwischen. **Wirkung:** Bei themenfremden Fragen sagt das System ehrlich
+`0.5` sitzt dazwischen. Diese Werte stammen vom ersten Testdokument. Bei den Beispielgesetzen
+überlappen die Bereiche: Fragen, deren Antwort fehlt, liegen teils schon bei 0.42 (siehe README,
+"Results"). **Wirkung:** Bei themenfremden Fragen sagt das System ehrlich
 "nichts gefunden", statt aus irrelevanten Chunks etwas zu erfinden. Wichtigste
 Anti-Halluzinations-Maßnahme.
 

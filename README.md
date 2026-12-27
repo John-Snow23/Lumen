@@ -50,48 +50,28 @@ Query → Embedding → Vector search (top-k)
 
 ## Getting started
 
-### Prerequisites
-- Docker & Docker Compose
-- Python 3.11+
-- Node.js 20+
-- API keys for your chosen providers
+You need Docker with Compose, about 8 GB of free disk space and, for written answers, an [Anthropic API key](https://platform.claude.com/).
 
-### 1. Clone and configure
 ```bash
-git clone https://github.com/<you>/glassbox.git
-cd glassbox
-cp .env.example .env   # fill in your keys
+git clone https://github.com/John-Snow23/Lumen.git
+cd Lumen
+cp .env.example .env       # add your ANTHROPIC_API_KEY
+docker compose up --build
 ```
 
-`.env`:
-```
-ANTHROPIC_API_KEY=sk-ant-...
-OPENAI_API_KEY=sk-...
-DATABASE_URL=postgresql://lumen:lumen@localhost:5432/lumen
-EMBEDDING_BACKEND=openai        # or "local"
-GENERATION_MODEL=claude-sonnet-4-6
-```
+The first start downloads the embedding model (about 2 GB) and indexes three example documents, which takes several minutes. Then open <http://localhost:3000>.
 
-### 2. Start the database
+### Development
+
 ```bash
 docker compose up -d db
-```
+cd backend && pip install -r requirements-dev.txt
+uvicorn app.main:app --reload      # http://localhost:8000
+python -m app.seed ../examples     # optional: load the example documents
+pytest                             # uses a separate database, no model or key needed
 
-### 3. Run the backend
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+cd frontend && npm ci && npm run dev    # http://localhost:3000
 ```
-
-### 4. Run the frontend
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`, upload a document, and start asking.
 
 ## Project structure
 

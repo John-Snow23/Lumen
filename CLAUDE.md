@@ -4,22 +4,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Lumen is a self-hosted RAG assistant focused on transparency (showing retrieved chunks + scores) and evaluation (benchmarking retrieval configurations with Recall@k, MRR, nDCG). Not yet implemented — Week 1 vertical slice is in progress.
+Lumen is a self-hosted RAG assistant focused on transparency (showing retrieved chunks + scores) and evaluation (benchmarking retrieval configurations with Recall@k, MRR, nDCG). The vertical slice (upload, chunk, embed, search, answer) works; the eval harness and reranking are not implemented yet.
 
 ## Development commands
 
 ### Start the stack
 
 ```bash
-docker compose up -d db          # Postgres + pgvector only
+docker compose up --build        # everything, incl. example documents, http://localhost:3000
+docker compose up -d db          # Postgres + pgvector only, for local development
 ```
 
 ### Backend (FastAPI)
 
 ```bash
 cd backend
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload    # http://localhost:8000
+pytest                           # needs the db container, no model or API key
 ```
 
 ### Frontend (Next.js)
@@ -55,7 +57,7 @@ Query  → Embed → Vector search → [Rerank] → LLM → Answer + citations
 | Package | Responsibility |
 |---|---|
 | `ingest/` | PDF/Markdown parsing and chunking (configurable size + overlap) |
-| `embed/` | Embedding backends: `openai` (`text-embedding-3-large`) and `local` (BGE-M3) |
+| `embed/` | Embedding backends: `openai` (`text-embedding-3-small`) and `local` (BGE-M3) |
 | `retrieve/` | pgvector similarity search + optional cross-encoder reranking |
 | `generate/` | Context assembly and LLM call (Claude Sonnet 4.6 default, Gemini Flash alt) |
 | `eval/` | Benchmark runner scoring Recall@k, MRR, nDCG, faithfulness, cost, latency |
@@ -81,7 +83,7 @@ The RAG layer is hand-rolled — no LangChain or similar framework.
 ANTHROPIC_API_KEY=sk-ant-...
 OPENAI_API_KEY=sk-...
 DATABASE_URL=postgresql://lumen:lumen@localhost:5432/lumen
-EMBEDDING_BACKEND=openai        # or "local"
+EMBEDDING_BACKEND=local         # or "openai"
 GENERATION_MODEL=claude-sonnet-4-6
 ```
 
@@ -89,5 +91,5 @@ GENERATION_MODEL=claude-sonnet-4-6
 
 - Generation default: `claude-sonnet-4-6` (strong multilingual, German support needed)
 - Generation alt: Gemini Flash (low-cost comparison runs)
-- Embedding API: OpenAI `text-embedding-3-large`
+- Embedding API: OpenAI `text-embedding-3-small`
 - Embedding local: BGE-M3 or Qwen3-Embedding

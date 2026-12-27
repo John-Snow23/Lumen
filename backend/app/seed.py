@@ -39,11 +39,13 @@ def upload(pdf: Path) -> dict:
 
 def main(folder: str) -> None:
     present = stored_sources()
+    if not present:
+        print("First start: downloading the embedding model (~2 GB), then indexing the examples.")
     for pdf in sorted(Path(folder).glob("*.pdf")):
         if pdf.name in present:
             print(f"{pdf.name}: already loaded")
             continue
-        print(f"{pdf.name}: loading (the first run downloads the embedding model, ~2 GB) ...")
+        print(f"{pdf.name}: loading ...")
         start = time.time()
         result = upload(pdf)
         print(f"{pdf.name}: {result['chunks_stored']} chunks in {time.time() - start:.0f} s")

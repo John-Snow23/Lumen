@@ -33,19 +33,14 @@ Try these:
 ## How it works
 
 ```mermaid
-flowchart LR
-    subgraph Indexing
-        PDF --> Parse[Parse and clean] --> Chunk[Overlapping chunks per page] --> E1[BGE-M3 embedding]
-    end
-    E1 --> DB[(Postgres + pgvector)]
-    subgraph Asking
-        Q[Question] --> E2[BGE-M3 embedding] --> S[Search top k]
-        S --> T{Best distance<br/>within threshold?}
-        T -- no --> R[Refuse, no model call]
-        T -- yes --> P[Build prompt with sources] --> C[Claude] --> A[Answer]
-    end
+flowchart TB
+    PDF --> Parse[Parse, clean and cut into chunks per page] --> E1[BGE-M3 embedding] --> DB[(Postgres + pgvector)]
+    Q[Question] --> E2[BGE-M3 embedding] --> S[Search top k]
     DB --> S
-    S & T & P & C -.-> UI[Augment view]
+    S --> T{Best distance<br/>within threshold?}
+    T -- no --> R[Refuse, no model call]
+    T -- yes --> P[Build prompt with sources] --> C[Claude] --> A[Answer]
+    S & T & P & C -.-> UI[Augment view shows every step]
 ```
 
 **Stack:** FastAPI, Postgres 16 with pgvector, Next.js with Tailwind, BGE-M3 running locally, Claude for the answers. No LangChain or similar framework.

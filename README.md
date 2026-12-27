@@ -3,8 +3,8 @@
 Lumen answers questions about your own PDFs and shows how each answer came about: which passages it found, how similar they are, and the exact prompt sent to the model.
 When no passage is close enough to the question, it says so instead of calling the model.
 
-[![Watch the demo video](docs/demo-poster.jpg)](docs/demo.mp4)
-*Demo with sound, 97 seconds. The interface is in German, the narration is a synthetic English voice. Claude's answer to the first question is replayed from an earlier run; everything else on screen is recorded live.*
+[![Watch the demo video](docs/demo-poster.jpg)](https://john-snow23.github.io/Lumen/)
+**[▶ Watch the demo](https://john-snow23.github.io/Lumen/)** *(97 seconds, with sound). The interface is in German, the narration is a synthetic English voice. Claude's answer to the first question is replayed from an earlier run; everything else on screen is recorded live.*
 
 Most RAG demos show a question and an answer. When the answer is wrong, you can't tell whether the search failed, the prompt was bad or the model made something up. Lumen makes these steps visible and measures the search.
 

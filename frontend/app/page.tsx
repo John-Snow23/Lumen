@@ -41,6 +41,7 @@ export default function Home() {
 
   // Chat
   const [query, setQuery] = useState("");
+  const [askedQuery, setAskedQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [askResult, setAskResult] = useState<AskResponse | null>(null);
   const [askError, setAskError] = useState("");
@@ -117,6 +118,8 @@ export default function Home() {
   async function handleAsk() {
     const q = query.trim();
     if (!q || loading) return;
+    setAskedQuery(q);
+    setQuery("");
     setLoading(true);
     setAskError("");
     setAskResult(null);
@@ -132,6 +135,8 @@ export default function Home() {
       setAskResult(data as AskResponse);
     } catch (err) {
       setAskError(err instanceof Error ? err.message : "Anfrage fehlgeschlagen.");
+      // Give the question back for a retry, unless a new one was typed meanwhile.
+      setQuery((current) => current || q);
     } finally {
       setLoading(false);
     }
@@ -165,6 +170,7 @@ export default function Home() {
 
         <ChatPanel
           query={query}
+          askedQuery={askedQuery}
           onQueryChange={setQuery}
           onAsk={handleAsk}
           loading={loading}

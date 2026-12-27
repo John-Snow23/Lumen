@@ -6,6 +6,7 @@ import type { AskResponse } from "../lib/types";
 
 interface Props {
   query: string;
+  askedQuery: string;
   onQueryChange: (q: string) => void;
   onAsk: () => void;
   loading: boolean;
@@ -13,7 +14,15 @@ interface Props {
   askError: string;
 }
 
-export function ChatPanel({ query, onQueryChange, onAsk, loading, askResult, askError }: Props) {
+export function ChatPanel({
+  query,
+  askedQuery,
+  onQueryChange,
+  onAsk,
+  loading,
+  askResult,
+  askError,
+}: Props) {
   return (
     <main className="flex flex-1 flex-col overflow-hidden bg-zinc-950 min-w-0">
       {/* Scrollable answer area */}
@@ -40,6 +49,10 @@ export function ChatPanel({ query, onQueryChange, onAsk, loading, askResult, ask
 
         {askResult && !loading && (
           <div className="mx-auto max-w-2xl space-y-4">
+            <p className="ml-auto w-fit max-w-[85%] break-words rounded-lg bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100">
+              {askedQuery}
+            </p>
+
             {/* Answer */}
             <div className="text-sm leading-relaxed text-zinc-200">
               <ReactMarkdown

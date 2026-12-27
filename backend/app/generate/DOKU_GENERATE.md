@@ -40,8 +40,14 @@ normaler LLM-Aufruf, der nichts über die Dokumente weiß.
 
 ### `build_prompt(query, chunks) -> str`  (das Augment)
 Baut aus Frage + Chunks einen Text. Jeder Chunk bekommt einen Quell-Marker
-(`[Quelle: S. {page}]`), damit Claude in der Antwort darauf verweisen kann. Bewusst von der
+(`[Quelle: {source}, S. {page}]`), damit Claude in der Antwort darauf verweisen kann. Bewusst von der
 LLM-Call-Funktion getrennt, damit das Anreichern als eigener, lesbarer Schritt sichtbar ist.
+
+### `build_prompt_parts(query, chunks) -> list[dict]`  (Grundlage des Augment-Einblicks)
+Liefert dieselbe Nachricht in beschrifteten Teilen: `frame` (fester Text), `chunk`
+(gefundene Stelle) und `question`. `build_prompt()` hängt nur die Teile aneinander. Die
+Oberfläche zeigt die Teile an, deshalb kann die Anzeige nicht von dem abweichen, was
+wirklich ans Modell geht. Ein Test prüft das Zeichen für Zeichen.
 
 ### `generate_answer(query, top_k=5, threshold=0.5) -> dict`
 Der Orchestrator:
@@ -50,7 +56,9 @@ Der Orchestrator:
    gibt es sofort `"Dazu finde ich nichts in den Dokumenten."` zurück — **ohne** Claude
    aufzurufen (spart Geld und verhindert Halluzination)
 3. sonst: `build_prompt()` + Claude-Aufruf (Modell aus `GENERATION_MODEL`)
-4. liefert `{"answer", "sources", "chunks"}`
+4. liefert Antwort, Chunks, Prompt-Teile, Modell und Token-Zahlen, dazu `status`:
+   `answered`, `below_threshold` (Modell nicht gefragt) oder `no_api_key` (Prompt gebaut,
+   aber nicht gesendet)
 
 ### CLI-Block
 `python -m app.generate.generate "Frage"` mit optional `--top-k` / `--threshold`.
@@ -68,12 +76,13 @@ Anti-Halluzinations-Maßnahme.
 
 ### 2. Strenger System-Prompt
 Claude wird angewiesen: nur anhand des Kontexts antworten, nichts erfinden, Seiten als
-(S. X) zitieren, und sagen, wenn der Kontext die Frage nicht hergibt. Das ist der
+(Dokument, S. X) zitieren, und sagen, wenn der Kontext die Frage nicht hergibt. Das ist der
 Unterschied zwischen "klingt plausibel" und "ist belegbar".
 
 ### 3. Kontext mit Quell-Markern
-Jeder Chunk im Prompt trägt `[Quelle: S. X]`, damit die Zitate in der Antwort entstehen
-können.
+Jeder Chunk im Prompt trägt `[Quelle: Dokument, S. X]`. Der Dokumentname ist nötig, weil
+bei mehreren Dokumenten eine Seitenzahl allein nicht eindeutig ist. Erst
+dadurch können in der Antwort eindeutige Zitate entstehen.
 
 ---
 

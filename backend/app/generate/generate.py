@@ -10,39 +10,42 @@ load_dotenv()
 
 _GENERATION_MODEL = os.getenv("GENERATION_MODEL") or "claude-sonnet-4-6"
 
+
+def _get_client() -> anthropic.Anthropic:
+    """Create the client on use, so upload and search also work without a key."""
+    return anthropic.Anthropic()
+
+
 _SYSTEM_PROMPT = """\
 Du bist ein präziser Dokumenten-Assistent. Beantworte Fragen ausschließlich auf Basis \
-des bereitgestellten Kontexts. Zitiere relevante Seiten als (S. X). Wenn der Kontext \
+des bereitgestellten Kontexts. Belege jede Aussage mit \
+Dokument und Seite, zum Beispiel (Handbuch.pdf, S. 3). Wenn der Kontext \
 die Frage nicht abdeckt, sage das klar — erfinde keine Informationen aus deinem \
 Allgemeinwissen. Antworte in der Sprache der Frage.\
 """
 
 
-class MissingAPIKeyError(RuntimeError):
-    """Raised when an answer is requested but no Anthropic key is configured."""
+def build_prompt_parts(query: str, chunks: list[dict]) -> list[dict]:
+    """Assemble the user message as labelled parts (the "Augment" step of RAG).
 
+    Joining the `text` of all parts gives exactly the message sent to the model.
+    The UI renders the parts, so what it shows cannot drift from what is sent.
 
-def _get_client() -> anthropic.Anthropic:
-    """Create the client on use, so upload and search also work without a key."""
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        raise MissingAPIKeyError(
-            "ANTHROPIC_API_KEY fehlt. Trage den Schlüssel in .env ein und starte Lumen neu."
-        )
-    return anthropic.Anthropic()
+    Part types: "frame" (fixed wording), "chunk" (retrieved text, with the index
+    of its chunk) and "question".
+    """
+    parts: list[dict] = [{"type": "frame", "text": "Kontext:\n"}]
+    for i, chunk in enumerate(chunks):
+        header = f"[Quelle: {chunk['source']}, S. {chunk['page']}]"
+        parts.append({"type": "chunk", "chunk": i, "text": f"{header}\n{chunk['text']}\n\n"})
+    parts.append({"type": "frame", "text": "Frage: "})
+    parts.append({"type": "question", "text": query})
+    return parts
 
 
 def build_prompt(query: str, chunks: list[dict]) -> str:
-    """Assemble retrieved chunks into a context block and return the user message."""
-    context_parts = []
-    for chunk in chunks:
-        header = f"[Quelle: S. {chunk['page']}]"
-        context_parts.append(f"{header}\n{chunk['text']}")
-
-    context_block = "\n\n".join(context_parts)
-    return (
-        f"Kontext:\n{context_block}\n\n"
-        f"Frage: {query}"
-    )
+    """Return the user message as one string."""
+    return "".join(part["text"] for part in build_prompt_parts(query, chunks))
 
 
 def generate_answer(
@@ -53,43 +56,58 @@ def generate_answer(
     """Run the full RAG pipeline: retrieve, filter, generate.
 
     Returns a dict with keys:
-        answer        – generated text or fallback message
-        sources       – sorted list of page numbers used
+        status        – "answered", "below_threshold" (no good match, model not
+                        called) or "no_api_key" (prompt built, but not sent)
+        answer        – generated text, fallback message, or None without a key
+        sources       – {source, page} of every passage in the prompt
         chunks        – the retrieved chunks (always present)
-        system_prompt – system prompt sent to Claude, or None when no LLM call was made
-        user_prompt   – assembled context + question sent to Claude, or None when no LLM call was made
+        threshold     – the threshold this request was checked against
+        system_prompt – system prompt, or None when the threshold stopped the request
+        prompt_parts  – the user message in labelled parts, or None likewise
+        model, usage  – model name and token counts, or None when it was not called
     """
     chunks = search(query, top_k=top_k)
-
+    result = {
+        "status": "below_threshold",
+        "answer": "Dazu finde ich nichts in den Dokumenten.",
+        "sources": [],
+        "chunks": chunks,
+        "threshold": threshold,
+        "system_prompt": None,
+        "prompt_parts": None,
+        "model": None,
+        "usage": None,
+    }
     if not chunks or chunks[0]["score"] > threshold:
-        return {
-            "answer": "Dazu finde ich nichts in den Dokumenten.",
-            "sources": [],
-            "chunks": chunks,
-            "system_prompt": None,
-            "user_prompt": None,
-        }
+        return result
 
-    user_prompt = build_prompt(query, chunks)
+    pages = sorted({(chunk["source"], chunk["page"]) for chunk in chunks})
+    result |= {
+        "sources": [{"source": source, "page": page} for source, page in pages],
+        "system_prompt": _SYSTEM_PROMPT,
+        "prompt_parts": build_prompt_parts(query, chunks),
+    }
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        return result | {"status": "no_api_key", "answer": None}
+
     response = _get_client().messages.create(
         model=_GENERATION_MODEL,
         max_tokens=1024,
         system=_SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": user_prompt}],
+        messages=[{"role": "user", "content": build_prompt(query, chunks)}],
     )
-
     answer = next(
         (block.text for block in response.content if block.type == "text"),
         "",
     )
-    sources = sorted({chunk["page"] for chunk in chunks})
-
-    return {
+    return result | {
+        "status": "answered",
         "answer": answer,
-        "sources": sources,
-        "chunks": chunks,
-        "system_prompt": _SYSTEM_PROMPT,
-        "user_prompt": user_prompt,
+        "model": response.model,
+        "usage": {
+            "input_tokens": response.usage.input_tokens,
+            "output_tokens": response.usage.output_tokens,
+        },
     }
 
 
@@ -104,9 +122,9 @@ if __name__ == "__main__":
 
     result = generate_answer(args.query, top_k=args.top_k, threshold=args.threshold)
 
-    print(f"\nAntwort:\n{result['answer']}\n")
+    print(f"\nAntwort:\n{result['answer'] or 'Kein ANTHROPIC_API_KEY gesetzt.'}\n")
     if result["sources"]:
-        print(f"Quellen: {', '.join(f'S. {p}' for p in result['sources'])}\n")
+        print(f"Quellen: {', '.join(f"{s['source']} S. {s['page']}" for s in result['sources'])}\n")
     else:
         print("Quellen: –\n")
 

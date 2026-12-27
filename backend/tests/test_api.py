@@ -22,8 +22,13 @@ def claude(monkeypatch):
 
     def create(**kwargs):
         calls.append(kwargs)
-        return SimpleNamespace(content=[SimpleNamespace(type="text", text="24 Werktage (S. 1)")])
+        return SimpleNamespace(
+            model=kwargs["model"],
+            content=[SimpleNamespace(type="text", text="24 Werktage (gesetz.pdf, S. 1)")],
+            usage=SimpleNamespace(input_tokens=120, output_tokens=9),
+        )
 
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setattr(
         generate, "_get_client", lambda: SimpleNamespace(messages=SimpleNamespace(create=create))
     )
@@ -56,9 +61,13 @@ def test_answer_uses_the_best_chunk_and_reports_the_exact_prompt(client, claude)
     upload(client)
     body = client.post("/ask", json={"query": "Wie viele Werktage Urlaub mindestens"}).json()
 
-    assert body["answer"] == "24 Werktage (S. 1)"
+    assert body["status"] == "answered"
+    assert body["answer"] == "24 Werktage (gesetz.pdf, S. 1)"
+    assert body["usage"] == {"input_tokens": 120, "output_tokens": 9}
     assert body["chunks"][0]["page"] == 1
-    assert claude[0]["messages"][0]["content"] == body["user_prompt"]
+    # What the UI shows is, character for character, what the model received.
+    shown = "".join(part["text"] for part in body["prompt_parts"])
+    assert claude[0]["messages"][0]["content"] == shown
     assert claude[0]["system"] == body["system_prompt"]
 
 
@@ -67,13 +76,26 @@ def test_question_outside_the_documents_never_reaches_the_model(client, claude):
     body = client.post("/ask", json={"query": "Was kostet ein Tesla"}).json()
 
     assert claude == []
-    assert body["user_prompt"] is None
+    assert body["status"] == "below_threshold"
+    assert body["prompt_parts"] is None
     assert body["sources"] == []
 
 
-def test_missing_api_key_is_explained(client, monkeypatch):
+def test_prompt_names_the_document_so_equal_page_numbers_stay_distinguishable(client, claude):
+    upload(client, "a.pdf", [VACATION])
+    upload(client, "b.pdf", [VACATION + " im Jahr"])
+    body = client.post("/ask", json={"query": VACATION}).json()
+
+    prompt = claude[0]["messages"][0]["content"]
+    assert "[Quelle: a.pdf, S. 1]" in prompt and "[Quelle: b.pdf, S. 1]" in prompt
+    assert body["sources"] == [{"source": "a.pdf", "page": 1}, {"source": "b.pdf", "page": 1}]
+
+
+def test_without_api_key_the_prompt_is_still_shown(client, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     upload(client)
-    response = client.post("/ask", json={"query": VACATION})
-    assert response.status_code == 503
-    assert "ANTHROPIC_API_KEY" in response.json()["detail"]
+    body = client.post("/ask", json={"query": VACATION}).json()
+
+    assert body["status"] == "no_api_key"
+    assert body["answer"] is None
+    assert body["prompt_parts"][-1] == {"type": "question", "text": VACATION}

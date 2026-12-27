@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { InfoTooltip } from "./InfoTooltip";
+import { scoreClass } from "../lib/score";
 import type { AskResponse } from "../lib/types";
 
 const TOOLTIP_TOP_K =
@@ -20,12 +21,6 @@ interface Props {
   isDefault: boolean;
   onReset: () => void;
   askResult: AskResponse | null;
-}
-
-function scoreClass(score: number): string {
-  if (score < 0.45) return "text-emerald-400";
-  if (score <= 0.65) return "text-amber-400";
-  return "text-red-400";
 }
 
 export function ControlsPanel({
@@ -171,7 +166,9 @@ export function ControlsPanel({
                         <span className={`font-mono text-xs font-semibold ${scoreClass(chunk.score)}`}>
                           {chunk.score.toFixed(4)}
                         </span>
-                        <span className="text-xs text-zinc-600">S. {chunk.page}</span>
+                        <span className="min-w-0 truncate text-xs text-zinc-600" title={chunk.source}>
+                          S. {chunk.page} · {chunk.source}
+                        </span>
                       </div>
                       <p className="text-xs leading-relaxed text-zinc-500">
                         {preview}

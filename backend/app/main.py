@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.embed.store import delete_by_source, get_connection, init_db, store_chunks
-from app.generate.generate import MissingAPIKeyError, generate_answer
+from app.generate.generate import generate_answer
 from app.ingest.chunk import chunk_pages
 from app.ingest.parse import parse_pdf
 
@@ -60,8 +60,6 @@ def ask(request: AskRequest) -> dict:
             top_k=request.top_k,
             threshold=request.threshold,
         )
-    except MissingAPIKeyError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

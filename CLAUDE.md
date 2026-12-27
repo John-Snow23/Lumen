@@ -47,7 +47,7 @@ python -m app.eval.run baseline --answers    # also saves Claude's answers for r
 
 ```
 Upload → Parse → Chunk → Embed → pgvector
-Query  → Embed → Vector search → [Rerank] → LLM → Answer + citations
+Query  → Embed → Vector search → Threshold → Prompt → LLM → Answer + citations
                                           ↓
                               Retrieval Inspector (chunks + scores)
                               Eval harness (batch metrics)
@@ -57,10 +57,10 @@ Query  → Embed → Vector search → [Rerank] → LLM → Answer + citations
 
 | Package | Responsibility |
 |---|---|
-| `ingest/` | PDF/Markdown parsing and chunking (configurable size + overlap) |
+| `ingest/` | PDF parsing and chunking (configurable size + overlap) |
 | `embed/` | Embedding backends: `openai` (`text-embedding-3-small`) and `local` (BGE-M3) |
-| `retrieve/` | pgvector similarity search + optional cross-encoder reranking |
-| `generate/` | Context assembly and LLM call (Claude Sonnet 4.6 default, Gemini Flash alt) |
+| `retrieve/` | pgvector similarity search (cosine distance) |
+| `generate/` | Context assembly and LLM call (Claude Sonnet 4.6 default) |
 | `eval/` | Benchmark runner scoring Hit@1, Recall@k, MRR, nDCG and correct refusals |
 
 The RAG layer is hand-rolled — no LangChain or similar framework.
@@ -69,7 +69,7 @@ The RAG layer is hand-rolled — no LangChain or similar framework.
 
 - **Single DB container**: Postgres with pgvector (no separate vector DB).
 - **Dual embedding backends**: OpenAI API and local BGE-M3 run side-by-side to enable cost/quality comparison.
-- **Config-driven parameters**: chunk size, overlap, embedding backend, top-k, and reranking are all swapped via YAML configs or env vars, not code changes.
+- **Config-driven parameters**: embedding backend and model come from env vars, top-k and threshold from the request, chunk size and overlap from `eval/configs/*.yaml` for benchmarks.
 - **Retrieval Inspector**: every query response must include the retrieved chunks, similarity scores, and which chunks made it into the prompt — this is a core feature, not an afterthought.
 
 ### Eval test set format (`eval/testset.jsonl`)
@@ -92,6 +92,5 @@ GENERATION_MODEL=claude-sonnet-4-6
 ## Models
 
 - Generation default: `claude-sonnet-4-6` (strong multilingual, German support needed)
-- Generation alt: Gemini Flash (low-cost comparison runs)
 - Embedding API: OpenAI `text-embedding-3-small`
-- Embedding local: BGE-M3 or Qwen3-Embedding
+- Embedding local: BGE-M3
